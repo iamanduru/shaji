@@ -4,112 +4,112 @@ import { registerSchema } from "../../../src/modules/auth/schemas/register.schem
 
 const email = "test@example.com";
 
-const cases = [
-  {
-    id: "PW-01",
-    name: "Empty password",
-    password: "",
-    expected: false
-  },
-  {
-    id: "PW-02",
-    name: "14 characters",
-    password: "a".repeat(14),
-    expected: false
-  },
-  {
-    id: "PW-03",
-    name: "15 characters",
-    password: "a".repeat(15),
-    expected: true
-  },
-  {
-    id: "PW-04",
-    name: "128 characters",
-    password: "a".repeat(128),
-    expected: true
-  },
-  {
-    id: "PW-05",
-    name: "129 characters",
-    password: "a".repeat(129),
-    expected: false
-  },
-  {
-    id: "PW-06",
-    name: "Lowercase passphrase",
-    password: "riverlanternmeadoworbit",
-    expected: true
-  },
-  {
-    id: "PW-07",
-    name: "Spaces within password",
-    password: "river lantern meadow orbit",
-    expected: true
-  },
-  {
-    id: "PW-08",
-    name: "Surrounding spaces preserved",
-    password: "  My secure passphrase  ",
-    expected: true
-  },
-  {
-    id: "PW-09",
-    name: "15 Unicode emoji code points",
-    password: "\u{1F512}".repeat(15),
-    expected: true
-  },
-  {
-    id: "PW-10",
-    name: "14 Unicode emoji code points",
-    password: "\u{1F512}".repeat(14),
-    expected: false
-  },
-  {
-    id: "PW-11",
-    name: "Numeric password",
-    password: 123456789,
-    expected: false
-  },
-  {
-    id: "PW-12",
-    name: "Missing password",
-    password: undefined,
-    expected: false
-  }
-];
+function testPassword(
+    id: string,
+    name: string,
+    password: unknown,
+    expected: boolean
+): void {
+    const result = registerSchema.safeParse({
+        email,
+        password
+    });
 
-for (const testCase of cases) {
-  const result = registerSchema.safeParse({
-    email,
-    password: testCase.password
-  });
-
-  assert.equal(
-    result.success,
-    testCase.expected,
-    `${testCase.id} failed: ${testCase.name}`
-  );
-
-  if (result.success) {
     assert.equal(
-      result.data.password,
-      testCase.password,
-      "Password was unexpectedly modified"
+        result.success,
+        expected,
+        `${id} failed: ${name}`
     );
-  }
 
-  console.log(`PASS: ${testCase.id} - ${testCase.name}`);
+    if (result.success) {
+        assert.equal(
+            result.data.password,
+            password,
+            "Password was unexpectedly modified"
+        );
+    }
+
+    console.log(`PASS: ${id} - ${name}`);
 }
 
+testPassword("PW-01", "Empty password", "", false);
+
+testPassword("PW-02", "14 characters", "a".repeat(14), false);
+
+testPassword("PW-03", "15 characters", "a".repeat(15), true);
+
+testPassword("PW-04", "128 characters", "a".repeat(128), true);
+
+testPassword("PW-05", "129 characters", "a".repeat(129), false);
+
+testPassword(
+    "PW-06",
+    "Lowercase passphrase",
+    "riverlanternmeadoworbit",
+    true
+);
+
+testPassword(
+    "PW-07",
+    "Spaces within password",
+    "river lantern meadow orbit",
+    true
+);
+
+testPassword(
+    "PW-08",
+    "Surrounding spaces preserved",
+    "  My secure passphrase  ",
+    true
+);
+
+testPassword(
+    "PW-09",
+    "15 Unicode emoji code points",
+    "\u{1F512}".repeat(15),
+    true
+);
+
+testPassword(
+    "PW-10",
+    "14 Unicode emoji code points",
+    "\u{1F512}".repeat(14),
+    false
+);
+
+testPassword("PW-11", "Numeric password", 123456789, false);
+
+testPassword("PW-12", "Missing password", undefined, false);
+
 const injectionResult = registerSchema.safeParse({
-  email,
-  password: "river lantern meadow orbit",
-  role: "ADMIN"
+    email,
+    password: "river lantern meadow orbit",
+    role: "ADMIN"
 });
 
 assert.equal(injectionResult.success, false);
 
 console.log("PASS: PW-13 - Unauthorized role injection");
 
-console.log("\nAll 13 password validation tests passed.");
+testPassword(
+    "PW-14",
+    "Unpaired high surrogate",
+    "a".repeat(15) + "\uD800",
+    false
+);
+
+testPassword(
+    "PW-15",
+    "Unpaired low surrogate",
+    "a".repeat(15) + "\uDC00",
+    false
+);
+
+testPassword(
+    "PW-16",
+    "Valid Unicode replacement character",
+    "a".repeat(15) + "\uFFFD",
+    true
+);
+
+console.log("\nAll 16 password validation tests passed.");
