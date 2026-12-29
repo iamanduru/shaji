@@ -7,13 +7,14 @@
     "test": "tests"
   },
   "scripts": {
-    "test": "tsx tests/unit/auth/password-policy.test.ts && tsx tests/unit/auth/password-hashing.test.ts",
+    "test": "tsx tests/unit/auth/password-policy.test.ts && tsx tests/unit/auth/password-hashing.test.ts && tsx tests/unit/auth/user.repository-errors.test.ts",
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "start": "node dist/server.js",
     "dev": "tsx watch src/server.ts",
     "prisma:generate": "prisma generate --no-hints",
-    "prebuild": "npm run prisma:generate"
+    "prebuild": "npm run prisma:generate",
+    "test:integration": "tsx tests/integration/auth/registration.test.ts"
   },
   "keywords": [
     "authentication",
